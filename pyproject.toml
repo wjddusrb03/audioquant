@@ -1,0 +1,45 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "audioquant"
+version = "0.1.0"
+description = "AI-powered ultra-low bitrate audio codec CLI built on SNAC"
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.10"
+authors = [{ name = "wjddusrb03" }]
+keywords = [
+    "audio", "codec", "compression", "snac", "neural",
+    "speech", "music", "quantization", "low-bitrate",
+]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Environment :: Console",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Topic :: Multimedia :: Sound/Audio",
+    "Topic :: Multimedia :: Sound/Audio :: Speech",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
+dependencies = [
+    "snac",
+    "torch",
+    "torchaudio",
+    "click",
+    "numpy",
+    "rich",
+]
+
+[project.optional-dependencies]
+metrics = ["pesq>=0.0.4", "pystoi>=0.4.0"]
+all = ["pesq>=0.0.4", "pystoi>=0.4.0"]
+dev = ["pytest>=8.0.0"]
+
+[project.scripts]
+audioquant = "audioquant.cli:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/audioquant"]
