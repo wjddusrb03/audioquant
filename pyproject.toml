@@ -34,8 +34,8 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-metrics = ["pesq>=0.0.4", "pystoi>=0.4.0"]
-all = ["pesq>=0.0.4", "pystoi>=0.4.0"]
+metrics = ["pesq>=0.0.4"]
+all = ["pesq>=0.0.4"]
 dev = ["pytest>=8.0.0"]
 
 [project.scripts]

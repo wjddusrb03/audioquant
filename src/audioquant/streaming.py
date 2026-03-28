@@ -211,6 +211,10 @@ def _crossfade(chunk_a: Any, chunk_b: Any, overlap_samples: int) -> Any:
     """Apply linear crossfade between two audio chunks."""
     import torch
 
+    # Guard: if overlap is too large, just concatenate without crossfade
+    if overlap_samples <= 0 or overlap_samples >= len(chunk_a) or overlap_samples >= len(chunk_b):
+        return torch.cat([chunk_a, chunk_b])
+
     fade_out = torch.linspace(1.0, 0.0, overlap_samples)
     fade_in = torch.linspace(0.0, 1.0, overlap_samples)
 

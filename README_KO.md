@@ -23,6 +23,8 @@ SNAC: 1분 음성 = 7.35 KB  ← 392:1 압축
 
 ## 설치
 
+> **Python 3.10 이상** 필요
+
 ```bash
 pip install audioquant
 
@@ -74,6 +76,7 @@ audioquant compress input.wav -d cuda                  # GPU 강제 사용
 audioquant decompress podcast.snac                     # 기본: WAV
 audioquant decompress podcast.snac --format flac       # FLAC 출력
 audioquant decompress podcast.snac -o restored.wav     # 경로 지정
+audioquant decompress podcast.snac -d cuda             # GPU 사용
 ```
 
 ### `info` — 파일 정보
@@ -86,21 +89,27 @@ audioquant info podcast.snac      # SNAC 파일 정보
 ### `compare` — 모델 비교
 
 ```bash
-audioquant compare input.wav                    # 테이블 출력
-audioquant compare input.wav --json             # JSON 출력
+audioquant compare input.wav                               # 테이블 출력
+audioquant compare input.wav --json                        # JSON 출력
+audioquant compare input.wav -m snac_24khz,snac_44khz      # 특정 모델만
+audioquant compare input.wav --no-metrics                  # 품질 지표 생략
 ```
 
 ### `benchmark` — 벤치마크
 
 ```bash
-audioquant benchmark *.wav                      # 모든 WAV 파일
-audioquant benchmark file1.wav file2.mp3 --json # JSON 출력
+audioquant benchmark *.wav                             # 모든 WAV 파일
+audioquant benchmark file1.wav file2.mp3 --json        # JSON 출력
+audioquant benchmark file1.wav -m snac_24khz,snac_44khz  # 특정 모델
+audioquant benchmark file1.wav -d cuda                 # GPU 사용
 ```
 
 ### `stream` — 스트리밍 인코딩
 
 ```bash
-audioquant stream long_podcast.wav -o podcast.snac    # 대용량 파일용
+audioquant stream long_podcast.wav -o podcast.snac           # 대용량 파일용
+audioquant stream lecture.wav -o lecture.snac --chunk-duration 2.0
+audioquant stream lecture.wav -o lecture.snac -m snac_44khz -d cuda
 ```
 
 ## SNAC 모델
@@ -121,11 +130,68 @@ audioquant stream long_podcast.wav -o podcast.snac    # 대용량 파일용
 
 ## 작동 원리
 
-SNAC은 **RVQ(Residual Vector Quantization)**를 다중 시간 스케일로 사용합니다:
-- **레벨 0** (거친, ~12 Hz): 전체 멜로디와 톤
-- **레벨 1** (중간, ~23 Hz): 음색과 감정
-- **레벨 2** (세밀, ~47 Hz): 발음과 디테일
-- **레벨 3** (최세밀, ~115 Hz): 고주파 디테일 (32kHz/44kHz만)
+SNAC은 **RVQ(Residual Vector Quantization)**를 다중 시간 스케일로 사용합니다 (토큰 레이트는 모델에 따라 다름):
+- **레벨 0** (거친, 10–14 Hz): 전체 멜로디와 톤
+- **레벨 1** (중간, 21–29 Hz): 음색과 감정
+- **레벨 2** (세밀, 42–57 Hz): 발음과 디테일
+- **레벨 3** (최세밀, 83–115 Hz): 고주파 디테일 (32kHz/44kHz만)
+
+## 지원 포맷
+
+| 포맷 | 읽기 | 쓰기 |
+|---|---|---|
+| WAV | ✅ | ✅ |
+| MP3 | ✅ | ✅ |
+| FLAC | ✅ | ✅ |
+| OGG | ✅ | ✅ |
+| OPUS | ✅ | ✅ |
+| SNAC | ✅ | ✅ |
+
+## 프로젝트 구조
+
+```
+audioquant/
+├── src/audioquant/
+│   ├── models.py         # 데이터 모델 및 모델 레지스트리
+│   ├── codec.py          # SNAC 래퍼 (인코딩/디코딩)
+│   ├── audio_io.py       # 오디오 파일 I/O
+│   ├── format.py         # .snac ���이너리 포맷
+│   ├── metrics.py        # 품질 지표 (SNR, PESQ 등)
+│   ├── streaming.py      # 청크 인코딩/디코딩
+│   ├── benchmark.py      # 모델 간 비교
+│   ├── display.py        # Rich 터미널 출력
+│   └── cli.py            # Click CLI 명령어
+├── tests/                # 270개 테스트
+├── pyproject.toml
+├── README.md
+├── README_KO.md
+└── LICENSE
+```
+
+## 테스트
+
+```bash
+# 전체 테스트 실행 (SNAC 모델 불필요, ~4초)
+pytest tests/ -v
+
+# 특정 테스트 파일
+pytest tests/test_format.py -v
+pytest tests/test_metrics.py -v
+```
+
+## 의존성
+
+| 패키지 | 용도 |
+|---|---|
+| `snac` | SNAC 신경 오디오 코덱 |
+| `torch` | 텐서 연산 |
+| `torchaudio` | 오디오 I/O 및 리샘플링 |
+| `click` | CLI 프레임워크 |
+| `rich` | 터미널 포맷팅 |
+| `numpy` | 수치 연산 |
+| `pesq` (선택) | PESQ 품질 지표 |
+
+> **Python 3.10 이상** 필요
 
 ## 품질 지표
 

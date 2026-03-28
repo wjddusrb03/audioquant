@@ -37,13 +37,30 @@ HEADER_SIZE = 44
 BITS_PER_TOKEN = 12
 
 
+def _truncate_utf8(text: str, max_bytes: int) -> bytes:
+    """Truncate a string to at most *max_bytes* of UTF-8 without cutting mid-character."""
+    encoded = text.encode("utf-8")
+    if len(encoded) <= max_bytes:
+        return encoded
+    truncated = encoded[:max_bytes]
+    # Walk back until we have valid UTF-8 (at most 3 bytes for a 4-byte char)
+    while max_bytes > 0:
+        try:
+            truncated.decode("utf-8")
+            return truncated
+        except UnicodeDecodeError:
+            max_bytes -= 1
+            truncated = encoded[:max_bytes]
+    return b""
+
+
 def save_snac(compressed: CompressedAudio, path: Union[str, Path]) -> Path:
     """Save compressed audio to a .snac file."""
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
 
     duration_ms = int(compressed.duration_seconds * 1000)
-    model_name_bytes = compressed.model_name.encode("utf-8")[:16].ljust(16, b"\x00")
+    model_name_bytes = _truncate_utf8(compressed.model_name, 16).ljust(16, b"\x00")
 
     header = struct.pack(
         "<4sB B 16s I I I B I B 4s",

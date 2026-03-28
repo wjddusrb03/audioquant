@@ -28,6 +28,8 @@ class ModelInfo:
     @property
     def compression_ratio_raw(self) -> float:
         """Compression ratio vs 16-bit PCM."""
+        if self.bitrate_kbps <= 0:
+            return 0.0
         raw_bitrate = self.sample_rate * 16  # bits per second
         return raw_bitrate / (self.bitrate_kbps * 1000)
 

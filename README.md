@@ -23,6 +23,8 @@ SNAC: 1 min speech = 7.35 KB  ← 392:1 compression
 
 ## Installation
 
+> **Requires Python 3.10+**
+
 ```bash
 pip install audioquant
 
@@ -91,6 +93,7 @@ Decompress a `.snac` file back to audio.
 audioquant decompress podcast.snac                     # Default: WAV
 audioquant decompress podcast.snac --format flac       # FLAC output
 audioquant decompress podcast.snac -o restored.wav     # Custom path
+audioquant decompress podcast.snac -d cuda             # Force GPU
 ```
 
 ### `info`
@@ -130,8 +133,10 @@ audioquant compare input.wav --no-metrics       # Skip quality metrics
 Benchmark models across multiple audio files.
 
 ```bash
-audioquant benchmark *.wav                      # All WAV files
-audioquant benchmark file1.wav file2.mp3 --json # JSON output
+audioquant benchmark *.wav                          # All WAV files
+audioquant benchmark file1.wav file2.mp3 --json     # JSON output
+audioquant benchmark file1.wav -m snac_24khz,snac_44khz  # Specific models
+audioquant benchmark file1.wav -d cuda              # Force GPU
 ```
 
 ### `stream`
@@ -141,6 +146,7 @@ Encode large files using chunked streaming mode (lower memory usage).
 ```bash
 audioquant stream long_podcast.wav -o podcast.snac
 audioquant stream lecture.wav -o lecture.snac --chunk-duration 2.0
+audioquant stream lecture.wav -o lecture.snac -m snac_44khz -d cuda
 ```
 
 ## SNAC Models
@@ -170,11 +176,11 @@ Audio File  →  Resample  →  AI Encoder  →  Multi-Scale Tokens  →  .snac 
                                               temporal rates)
 ```
 
-SNAC uses **Residual Vector Quantization (RVQ)** at multiple temporal scales:
-- **Level 0** (coarse, ~12 Hz): Captures overall melody and tone
-- **Level 1** (medium, ~23 Hz): Captures timbre and emotion
-- **Level 2** (fine, ~47 Hz): Captures pronunciation and detail
-- **Level 3** (finest, ~115 Hz): High-frequency detail (32kHz/44kHz models only)
+SNAC uses **Residual Vector Quantization (RVQ)** at multiple temporal scales (rates vary by model):
+- **Level 0** (coarse, 10–14 Hz): Captures overall melody and tone
+- **Level 1** (medium, 21–29 Hz): Captures timbre and emotion
+- **Level 2** (fine, 42–57 Hz): Captures pronunciation and detail
+- **Level 3** (finest, 83–115 Hz): High-frequency detail (32kHz/44kHz models only)
 
 ### `.snac` File Format
 
@@ -201,6 +207,7 @@ SNAC uses **Residual Vector Quantization (RVQ)** at multiple temporal scales:
 | MP3 | ✅ | ✅ |
 | FLAC | ✅ | ✅ |
 | OGG | ✅ | ✅ |
+| OPUS | ✅ | ✅ |
 | SNAC | ✅ | ✅ |
 
 ## Project Structure

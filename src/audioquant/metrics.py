@@ -32,6 +32,8 @@ def snr(original: Any, reconstructed: Any) -> float:
 
     if noise_power < 1e-10:
         return float("inf")
+    if signal_power < 1e-10:
+        return float("-inf")
     return float(10 * np.log10(signal_power / noise_power))
 
 
@@ -72,6 +74,9 @@ def spectral_distance(
     orig = _to_numpy(original)
     recon = _to_numpy(reconstructed)
     orig, recon = _align_lengths(orig, recon)
+
+    if sample_rate <= 0:
+        return 0.0
 
     if n_fft_sizes is None:
         n_fft_sizes = [512, 1024, 2048]
@@ -130,6 +135,9 @@ def pesq_score(
     Returns None if pesq is not installed.
     Valid for 8000 or 16000 Hz — resamples internally if needed.
     """
+    if sample_rate <= 0:
+        return None
+
     try:
         from pesq import pesq as pesq_fn
     except ImportError:

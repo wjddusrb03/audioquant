@@ -87,6 +87,8 @@ def encode(
         audio_tensor = audio_tensor.unsqueeze(0)
 
     num_samples = audio_tensor.shape[-1]
+    if num_samples == 0:
+        raise ValueError("Audio is empty")
 
     # Pad to be divisible by downsampling factor
     dsf = info.downsampling_factor
